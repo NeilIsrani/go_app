@@ -1,0 +1,32 @@
+# Cache directories
+.cache/
+*.cache
+
+# Go build cache
+.cache/go-build/
+
+# System files
+.bash_history
+.bash_logout
+.bashrc
+.profile
+.sudo_as_admin_successful
+.DS_Store
+
+# IDE and editor files
+.vscode/
+.codeoss/
+.config/
+.gemini/
+.docker/
+
+# Go dependencies (gopath)
+gopath/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*~
