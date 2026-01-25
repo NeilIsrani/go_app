@@ -23,6 +23,23 @@
 # Go dependencies (gopath)
 gopath/
 
+# Go build artifacts and binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+web-service-gin/newmain
+web-service-gin/*.exe
+
+# Go build cache
+.go-cache/
+.go/
+
+# Node modules
+.npm/
+node_modules/
+
 # Logs
 *.log
 
