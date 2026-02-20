@@ -1,0 +1,156 @@
+openapi: 3.0.3
+info:
+  title: Product API
+  description: In-memory product catalog API backed by a Go/Gin server.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
+paths:
+
+  /products/{productId}:
+    get:
+      summary: Get product by ID
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Non-integer or negative product ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: INVALID_INPUT
+                message: Invalid product ID
+                details: Product ID must be a positive integer
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: NOT_FOUND
+                message: Product not found
+                details: No product with ID 999
+
+  /products/{productId}/details:
+    post:
+      summary: Update product details
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '204':
+          description: Product updated successfully (no body)
+        '400':
+          description: Invalid product ID or invalid/missing fields in body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /products:
+    post:
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '201':
+          description: Product created — returns full product with server-assigned ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid or missing fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+
+    Product:
+      type: object
+      required: [sku, manufacturer, category_id, weight, some_other_id]
+      properties:
+        product_id:
+          type: integer
+          minimum: 1
+          description: Server-assigned ID (ignored on create/update)
+          example: 1
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ABC-123-XYZ
+        manufacturer:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Acme Corporation
+        category_id:
+          type: integer
+          minimum: 1
+          example: 10
+        weight:
+          type: integer
+          minimum: 0
+          description: Weight in grams
+          example: 1250
+        some_other_id:
+          type: integer
+          minimum: 1
+          example: 100
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: INVALID_INPUT
+        message:
+          type: string
+          example: Missing required field
+        details:
+          type: string
+          example: sku is required
